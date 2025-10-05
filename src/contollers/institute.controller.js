@@ -16,7 +16,7 @@ const searchInstitutes = asyncHandler(async (req, res) => {
   if (district) query.districtName = district;
   if (thana) query.thanaName = thana;
   if (instituteType) query.instituteTypeName = instituteType;
-  if (managementType) query.managementType = managementType;
+  if (managementType) query.isGovt = managementType == "Govt" ? true : false;
   if (eiin) query.eiinNo = eiin;
 
   const institutes = await Institute.find(query);

@@ -60,7 +60,6 @@ const registerUser = asyncHandler(async (req, res) => {
     full_name,
     email,
     mobile,
-    district,
     password,
     role_id,
     avatar: avatarUrl || null,

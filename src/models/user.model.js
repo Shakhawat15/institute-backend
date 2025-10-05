@@ -29,7 +29,6 @@ const userSchema = new Schema(
     },
     passwordtext: {
       type: String,
-      required: true,
     },
     password: {
       type: String,
