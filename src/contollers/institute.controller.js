@@ -3,6 +3,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import Institute from "../models/institute.model.js";
+import nodemailer from "nodemailer";
 
 // Create Seller + User
 const searchInstitutes = asyncHandler(async (req, res) => {
@@ -35,4 +36,52 @@ const searchInstitutes = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, institutes, "Institutes fetched successfully"));
 });
 
-export { searchInstitutes };
+const sendInstituteEmail = asyncHandler(async (req, res) => {
+  const { to, subject, message } = req.body;
+  console.log("====================================");
+  console.log(to, subject, message);
+  console.log("====================================");
+  // Basic validation
+  if (!to || !subject || !message) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Missing required email fields" });
+  }
+
+  try {
+    // ✅ Configure mail transporter
+    const transporter = nodemailer.createTransport({
+      host: process.env.MAIL_HOST || "smtp.gmail.com",
+      port: process.env.MAIL_PORT || 587,
+      secure: false, // use true for 465
+      auth: {
+        user: process.env.MAIL_USER, // e.g. your Gmail or business email
+        pass: process.env.MAIL_PASS, // app password or SMTP key
+      },
+    });
+
+    // ✅ Define email options
+    const mailOptions = {
+      from: `"Institute Portal" <${process.env.MAIL_USER}>`,
+      to,
+      subject,
+      text: message,
+    };
+
+    // ✅ Send email
+    await transporter.sendMail(mailOptions);
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, null, "Email sent successfully"));
+  } catch (error) {
+    console.error("❌ Email sending failed:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to send email",
+      error: error.message,
+    });
+  }
+});
+
+export { searchInstitutes, sendInstituteEmail };
